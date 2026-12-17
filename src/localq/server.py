@@ -968,7 +968,8 @@ class LocalQServer:
             return
 
         if (
-            new_state.current_state in (RunState.DRYING.value, RunState.END.value)
+            new_state.current_state
+            in (RunState.RUNNING.value, RunState.DRYING.value, RunState.END.value)
             and getattr(self, "recommended_dryer_course", "none") != "none"
         ):
             self.pending_dryer_course = None

@@ -26,6 +26,7 @@ from localq.mqtt_codec import (
 )
 from localq.protocol import (
     AABB_STATUS_REQUEST_HEX,
+    ACTIVE_RUN_STATES,
     OperationMode,
     aabb_frame,
     build_certificate_list_response,
@@ -322,6 +323,48 @@ class TestProtocolAndDiscovery(unittest.TestCase):
         )
         self.assertIsNotNone(w_detect)
         self.assertEqual(w_detect.current_state, "detecting")
+
+        w_rec[5] = 85  # Tub Clean
+        w_rec[21] = 41  # Tub Clean active running state
+        w_tub = parse_aabb_status_frame(
+            "washer-test-01",
+            aabb_frame(
+                bytes([0x20, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0xEB])
+                + len(w_rec).to_bytes(2, "big")
+                + bytes(w_rec)
+            ).hex().upper(),
+        )
+        self.assertIsNotNone(w_tub)
+        self.assertEqual(w_tub.current_state, "running")
+        self.assertEqual(w_tub.course, "Tub Clean")
+        self.assertFalse(w_tub.run_completed)
+
+        # Verify dryer 0xEB frames for unmapped mid-cycle and Drum Care states
+        d_rec = bytearray(42)
+        for state_code, course_code, remain_m, total_m, exp_state, exp_course in (
+            (16, 44, 30, 60, "drying", "AI Dry"),
+            (17, 7, 12, 55, "drying", "Normal"),
+            (28, 19, 54, 160, "running", "Drum Care"),
+        ):
+            d_rec[5] = course_code
+            d_rec[9:11] = remain_m.to_bytes(2, "big")
+            d_rec[11:13] = total_m.to_bytes(2, "big")
+            d_rec[13] = state_code
+            d_inner = (
+                bytes([0x30, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0xEB])
+                + len(d_rec).to_bytes(2, "big")
+                + bytes(d_rec)
+            )
+            d_state = parse_aabb_status_frame(
+                "dryer-test-01", aabb_frame(d_inner).hex().upper()
+            )
+            self.assertIsNotNone(d_state)
+            self.assertEqual(d_state.current_state, exp_state)
+            self.assertEqual(d_state.course, exp_course)
+            self.assertEqual(d_state.remaining_time_minutes, remain_m)
+            self.assertEqual(d_state.total_time_minutes, total_m)
+            self.assertFalse(d_state.run_completed)
+            self.assertIn(d_state.current_state, ACTIVE_RUN_STATES)
 
     def test_softap_payload_helpers(self) -> None:
         probe = json.loads(build_softap_probe_payload().decode("utf-8"))

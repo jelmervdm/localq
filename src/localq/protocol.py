@@ -484,7 +484,10 @@ _DRYER_STATES: dict[int, str] = {
     11: RunState.DETECTING.value,
     12: RunState.RESERVED.value,
     14: RunState.DETECTING.value,
+    16: RunState.DRYING.value,  # Mid-cycle AI Dry active phase
+    17: RunState.DRYING.value,  # Heat-pump mid-cycle / pre-cooling active drying phase
     22: RunState.END.value,
+    28: RunState.RUNNING.value,  # Drum Care maintenance cycle active state
 }
 
 _DRYER_DRY_LEVELS: dict[int, str] = {
@@ -544,6 +547,7 @@ _WASHER_STATES: dict[int, str] = {
     28: RunState.PAUSE.value,
     29: RunState.RUNNING.value,
     37: RunState.DETECTING.value,
+    41: RunState.RUNNING.value,  # Tub Clean maintenance cycle active state
     42: RunState.END.value,
 }
 
