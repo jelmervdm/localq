@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-17
+
+### Fixed
+
+- Mapped dryer `AABB` state codes `28` (`0x1C`, Drum Care) to `running` and `16`/`17` (`0x10`/`0x11`, mid-cycle AI Dry and heat-pump/pre-cooling drying phases) to `drying` in `_DRYER_STATES` instead of falling back to `state_*`.
+- Mapped washer `AABB` state code `41` (`0x29`, Tub Clean) in `_WASHER_STATES` to `running` instead of falling back to `state_41`.
+- Cleared pending Smart Pairing recommendations in `LocalQServer._handle_smart_pairing_transition` when the dryer enters `running` in addition to `drying` and `end`.
+
 ## [0.2.1] - 2026-11-28
 
 ### Fixed
